@@ -1,9 +1,9 @@
 # Paperclip – Contract Tracker: support and privacy
 
-Static pages served with GitHub Pages from the `gh-pages` branch of this repository:
+Static pages served with GitHub Pages from `main` (root) of this public repository:
 
-- Privacy policy: https://mika-84.github.io/paperclip/privacy/ (German: `#datenschutz`)
-- Support: https://mika-84.github.io/paperclip/support/ (German: `#hilfe`)
+- Privacy policy: https://mika-84.github.io/paperclip-pages/privacy/ (German: `#datenschutz`)
+- Support: https://mika-84.github.io/paperclip-pages/support/ (German: `#hilfe`)
 
-These URLs are used in the app (`ProductImprovementView.privacyURL` and `supportURL`) and in App Store Connect. Keep the paths stable.
-Only this branch is published; the app code on `main` stays private.
+These URLs are used in the app (`ProductImprovementView.privacyURL` and `supportURL` in Mika-84/paperclip) and in App Store Connect. Keep the paths stable.
+Only these pages live here; the app code stays in its private repository.
