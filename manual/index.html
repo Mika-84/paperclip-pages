@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperclip – Manual</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11141a);--ink:light-dark(#16191f,#e8ecf3);--soft:light-dark(#5a6270,#a6afbd);--line:light-dark(#e2e6ec,#2a303a);--acc:light-dark(#2563c9,#6ea2ff);--tint:light-dark(#eef3fc,#1a2232);--card:light-dark(#f7f8fa,#171b23)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,18px) 64px}
+h1{font-size:clamp(30px,5vw,40px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:44px 0 12px}
+p,li{margin:6px 0}ul,ol{padding-inline-start:22px}
+a{color:var(--acc)}
+b{font-weight:650}
+.lead{color:var(--soft);font-size:17px;margin:0 0 18px}
+.mark{width:44px;height:44px;margin-bottom:16px;color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 0;border-block:1px solid var(--line);margin:18px 0 6px}
+.bar a{text-decoration:none;font-weight:600;white-space:nowrap}
+.lang{margin-inline-start:auto;display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;color:var(--soft);padding:4px 12px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--acc);color:light-dark(#fff,#0b1020)}
+/* Tour */
+.tour{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:center;background:var(--tint);border-radius:16px;padding:22px}
+@media (max-width:560px){.tour{grid-template-columns:1fr;justify-items:center;text-align:center}.tour .nav{justify-content:center}}
+.phone{width:180px;height:340px;border:3px solid var(--ink);border-radius:30px;background:var(--bg);position:relative;overflow:hidden;padding:30px 12px 0}
+.phone .notch{position:absolute;top:8px;left:50%;width:60px;height:12px;margin-left:-30px;border-radius:8px;background:var(--ink)}
+.phone .title{font-weight:750;font-size:15px;margin-bottom:8px}
+.phone .row{height:34px;border-radius:8px;background:var(--card);border:1px solid var(--line);margin-bottom:6px;font-size:11px;display:flex;align-items:center;padding:0 8px;gap:6px;color:var(--soft)}
+.phone .row i{width:8px;height:8px;border-radius:50%;background:var(--soft);flex:none}
+.phone .row i.r{background:#e5484d}.phone .row i.y{background:#f5a524}.phone .row i.g{background:#30a46c}
+.phone .tabs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:8px 0 14px;font-size:10px;color:var(--soft);background:var(--bg)}
+.phone .tabs span{padding:2px 6px;border-radius:6px}
+.phone .tabs span.on{color:var(--acc);font-weight:700;outline:2px solid var(--acc)}
+.phone .plus{position:absolute;right:14px;top:30px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;display:grid;place-items:center;font-size:16px;line-height:1}
+.phone .plus.hl{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--acc) 10%,transparent)}}
+@media (prefers-reduced-motion:reduce){.phone .plus.hl{animation:none}}
+.step-count{color:var(--soft);font-size:14px;font-weight:600}
+.tour h3{font-size:21px;margin:4px 0 6px}
+.tour .nav{display:flex;gap:10px;margin-top:14px}
+.btn{font:inherit;font-weight:600;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 16px;cursor:pointer}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0b1020)}
+.btn:disabled{opacity:.4;cursor:default}
+/* Topics */
+.search{width:100%;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--ink);white-space:nowrap}
+.chips a:hover{border-color:var(--acc);color:var(--acc)}
+details{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--bg);scroll-margin-top:16px}
+summary{cursor:pointer;padding:14px 16px;font-weight:650;font-size:17px;list-style:none;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"›";color:var(--acc);font-weight:700;transition:transform .15s;display:inline-block}
+details[open] summary::before{transform:rotate(90deg)}
+summary .tag{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:0 6px;white-space:nowrap}
+.body{padding:0 18px 14px 34px}
+.where{font-size:14px;color:var(--soft)}
+.empty{color:var(--soft);display:none}
+.note{color:var(--soft);font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:56px 0 18px}
+</style>
+</head>
+<body>
+<main>
+<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 13.5V6a3.5 3.5 0 0 1 7 0v10a5.5 5.5 0 0 1-11 0V8"/><path d="M11.5 8v8"/></svg>
+<h1 data-t="h1"></h1>
+<p class="lead" data-t="lead"></p>
+<div class="bar">
+  <a href="#tour" data-t="navTour"></a><a href="#topics" data-t="navTopics"></a><a href="../support/" data-t="navSupport"></a>
+  <span class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="de">Deutsch</button></span>
+</div>
+
+<h2 id="tour" data-t="tourHead"></h2>
+<section class="tour" aria-live="polite">
+  <div class="phone" aria-hidden="true">
+    <div class="notch"></div>
+    <div class="plus" id="pPlus">+</div>
+    <div class="title" id="pTitle"></div>
+    <div id="pRows"></div>
+    <div class="tabs"><span id="tab0"></span><span id="tab1"></span><span id="tab2"></span></div>
+  </div>
+  <div>
+    <div class="step-count" id="stepCount"></div>
+    <h3 id="stepTitle"></h3>
+    <p id="stepText"></p>
+    <div class="nav">
+      <button type="button" class="btn" id="back"></button>
+      <button type="button" class="btn primary" id="next"></button>
+    </div>
+  </div>
+</section>
+
+<h2 id="topics" data-t="topicsHead"></h2>
+<input class="search" id="search" type="search" autocomplete="off">
+<div class="chips" id="chips"></div>
+<div id="list"></div>
+<p class="empty" id="empty"></p>
+
+<hr>
+<p class="note" data-t="footer"></p>
+</main>
+
+<script>
+const UI = {
+  en: {
+    h1: "Paperclip manual", lead: "How to get the most out of Paperclip – Contract Tracker on iPhone and iPad.",
+    navTour: "Quick tour", navTopics: "All topics", navSupport: "Support",
+    tourHead: "Quick tour", topicsHead: "All topics", search: "Search the manual, e.g. reminders, household, passport",
+    empty: "Nothing found. Try another word, or write to mika84-dev@outlook.com.",
+    back: "Back", next: "Next", again: "Start again", step: (i, n) => `Step ${i} of ${n}`,
+    tabs: ["Coming up", "Archive", "Settings"], plus: "Plus",
+    footer: "Paperclip reads documents automatically and can make mistakes. Please always check the dates: meeting a deadline is your responsibility. Questions? Write to <a href=\"mailto:mika84-dev@outlook.com\">mika84-dev@outlook.com</a>."
+  },
+  de: {
+    h1: "Paperclip-Anleitung", lead: "So holst du das meiste aus Paperclip – Verträge &amp; Fristen auf iPhone und iPad.",
+    navTour: "Kurze Tour", navTopics: "Alle Themen", navSupport: "Hilfe",
+    tourHead: "Kurze Tour", topicsHead: "Alle Themen", search: "Anleitung durchsuchen, z. B. Erinnerungen, Haushalt, Pass",
+    empty: "Nichts gefunden. Probier ein anderes Wort oder schreib an mika84-dev@outlook.com.",
+    back: "Zurück", next: "Weiter", again: "Noch mal", step: (i, n) => `Schritt ${i} von ${n}`,
+    tabs: ["Demnächst", "Archiv", "Einstellungen"], plus: "Plus",
+    footer: "Paperclip liest Dokumente automatisch und kann sich irren. Prüfe die Daten bitte immer: Fristen einzuhalten liegt bei dir. Fragen? Schreib an <a href=\"mailto:mika84-dev@outlook.com\">mika84-dev@outlook.com</a>."
+  }
+};
+
+// Quick tour: tab = highlighted tab (-1 none), plus = highlight the + button, rows = mock list rows [dot, text]
+const TOUR = [
+  { tab: -1, plus: true, screen: 0, rows: [],
+    en: ["Add your first document", "Tap + on Coming up or Archive. Scan a letter with the camera, pick a photo or PDF, or paste text from an email. Everything is read on your device."],
+    de: ["Dein erstes Dokument", "Tippe auf + in Demnächst oder Archiv. Scanne einen Brief mit der Kamera, wähle ein Foto oder PDF oder füge Text aus einer E-Mail ein. Alles wird auf deinem Gerät gelesen."] },
+  { tab: -1, plus: false, screen: 0, rows: [["g", "✓"], ["y", "?"], ["r", "!"]],
+    en: ["Check what Paperclip read", "Each field is marked Confident, Likely or Check. Tap a field to correct it, then tap Save. Paperclip remembers your corrections for the next letter from the same sender."],
+    de: ["Prüfen, was Paperclip gelesen hat", "Jedes Feld ist als Sicher, Wahrscheinlich oder Prüfen markiert. Tippe auf ein Feld, um es zu korrigieren, dann auf Sichern. Paperclip merkt sich deine Korrekturen für den nächsten Brief vom selben Absender."] },
+  { tab: 0, plus: false, screen: 0, rows: [["r", "Gym"], ["y", "Mobile"], ["g", "Insurance"], ["g", "Passport"]],
+    en: ["Coming up", "Everything that's due, soonest first: cancellation deadlines, warranty ends, expiry dates and bills to pay. Paperclip reminds you in good time, 60, 30, 14 and 3 days before a cancellation deadline."],
+    de: ["Demnächst", "Alles, was ansteht, das Nächste zuerst: Kündigungsfristen, Garantieenden, Ablaufdaten und zu zahlende Rechnungen. Paperclip erinnert dich rechtzeitig, 60, 30, 14 und 3 Tage vor einer Kündigungsfrist."] },
+  { tab: 1, plus: false, screen: 1, rows: [["", "Contracts"], ["", "Insurance"], ["", "Doctor's bills"], ["", "Passports"]],
+    en: ["Archive", "Every document, by type and sender. Filter, search, and open a document to see its scans, export it as PDF or write a cancellation letter."],
+    de: ["Archiv", "Alle Dokumente nach Art und Absender. Filtere, suche und öffne ein Dokument, um die Scans zu sehen, es als PDF zu exportieren oder eine Kündigung zu schreiben."] },
+  { tab: 2, plus: false, screen: 2, rows: [["", "Reminders"], ["", "Household"], ["", "iCloud sync"], ["", "Security"]],
+    en: ["Settings", "Choose your reminder days, share with your household, check that everything has reached iCloud and lock Paperclip with Face ID. That's it. Below you find every topic in detail."],
+    de: ["Einstellungen", "Wähle deine Erinnerungstage, teile mit deinem Haushalt, prüfe, ob alles in iCloud angekommen ist, und sperre Paperclip mit Face ID. Das war's. Unten findest du jedes Thema im Detail."] }
+];
+const ROWS_DE = { "Gym": "Fitnessstudio", "Mobile": "Handy", "Insurance": "Versicherung", "Passport": "Reisepass", "Contracts": "Verträge", "Doctor's bills": "Arztrechnungen", "Passports": "Pässe", "Reminders": "Erinnerungen", "Household": "Haushalt", "iCloud sync": "iCloud-Abgleich", "Security": "Sicherheit" };
+
+const TOPICS = [
+ { id: "start", en: { t: "Getting started", b: `<p>Paperclip keeps your contracts, insurance, bills and IDs in one place and reminds you before a deadline.</p><ol><li>Tap <b>+</b> on <b>Coming up</b> or <b>Archive</b>.</li><li>Scan a letter, pick a photo or PDF, or paste text from an email.</li><li>Check what Paperclip read and tap <b>Save</b>.</li></ol><p>That's it: the deadline appears under <b>Coming up</b> and reminders are planned.</p>` },
+   de: { t: "Erste Schritte", b: `<p>Paperclip bewahrt deine Verträge, Versicherungen, Rechnungen und Ausweise an einem Ort auf und erinnert dich vor jeder Frist.</p><ol><li>Tippe auf <b>+</b> in <b>Demnächst</b> oder <b>Archiv</b>.</li><li>Scanne einen Brief, wähle ein Foto oder PDF oder füge Text aus einer E-Mail ein.</li><li>Prüfe, was Paperclip gelesen hat, und tippe auf <b>Sichern</b>.</li></ol><p>Fertig: Die Frist erscheint unter <b>Demnächst</b>, und die Erinnerungen sind geplant.</p>` } },
+ { id: "add", en: { t: "Adding a document", b: `<ul><li><b>Scan with camera</b>: hold your iPhone or iPad over the letter; pages are captured by themselves. Scan every page of a contract.</li><li><b>Choose from Photos</b> or <b>Import PDF or image from Files</b>: for letters you already have. PDFs with text are read straight away.</li><li><b>Paste text from an email</b>: for contracts that only came by email.</li></ul><p>Everything is read on your device. Nothing is sent to a server.</p>` },
+   de: { t: "Dokument hinzufügen", b: `<ul><li><b>Mit der Kamera scannen</b>: Halte dein iPhone oder iPad über den Brief, die Seiten werden von selbst erfasst. Scanne jede Seite eines Vertrags.</li><li><b>Aus Fotos wählen</b> oder <b>PDF oder Bild aus Dateien importieren</b>: für Briefe, die du schon hast. PDFs mit Text werden sofort gelesen.</li><li><b>Text aus einer E-Mail einfügen</b>: für Verträge, die nur per E-Mail kamen.</li></ul><p>Alles wird auf deinem Gerät gelesen. Nichts geht an einen Server.</p>` } },
+ { id: "check", en: { t: "Checking what Paperclip read", b: `<p>After reading, each field has a mark:</p><ul><li><b>Confident</b>: found clearly.</li><li><b>Likely</b>: probably right, worth a glance.</li><li><b>Check</b>: please look at this one.</li></ul><p>Tap a field to correct it. The deadline preview updates while you edit. Paperclip remembers your corrections for the next letter from the same sender. Later changes: open the document and tap <b>Edit</b>.</p>` },
+   de: { t: "Prüfen, was Paperclip gelesen hat", b: `<p>Nach dem Lesen hat jedes Feld eine Markierung:</p><ul><li><b>Sicher</b>: eindeutig gefunden.</li><li><b>Wahrscheinlich</b>: vermutlich richtig, ein kurzer Blick lohnt sich.</li><li><b>Prüfen</b>: Bitte sieh dir dieses Feld an.</li></ul><p>Tippe auf ein Feld, um es zu korrigieren. Die Vorschau der Frist ändert sich gleich mit. Paperclip merkt sich deine Korrekturen für den nächsten Brief vom selben Absender. Später ändern: Dokument öffnen und auf <b>Bearbeiten</b> tippen.</p>` } },
+ { id: "coming-up", en: { t: "Coming up", b: `<p>Your timeline of what's due: cancellation deadlines, warranty ends, expiry dates and bills to pay, soonest first. At the top you see what your contracts cost per month. Tap a document to see its details.</p><p><b>At a glance</b> (Plus): one traffic light for each kind of document. Red means overdue or very close, yellow means it's time to act soon, green means all is fine. Tap a light to list only that kind.</p>` },
+   de: { t: "Demnächst", b: `<p>Deine Zeitleiste mit allem, was ansteht: Kündigungsfristen, Garantieenden, Ablaufdaten und zu zahlende Rechnungen, das Nächste zuerst. Oben siehst du, was deine Verträge im Monat kosten. Tippe auf ein Dokument für die Details.</p><p><b>Auf einen Blick</b> (Plus): eine Ampel für jede Art von Dokument. Rot heißt überfällig oder sehr knapp, Gelb heißt bald handeln, Grün heißt alles gut. Tippe auf eine Ampel, um nur diese Art zu sehen.</p>` } },
+ { id: "reminders", en: { t: "Reminders", b: `<p>Paperclip reminds you 60, 30, 14 and 3 days before a cancellation deadline, at 9:00. Change the days in <b>Settings → Reminders</b>. From a reminder you can choose <b>Cancel it</b>, <b>Keep it</b> or <b>Remind me in 3 days</b>.</p><p>Warranty reminders come 30 and 7 days before a warranty ends. With Plus you're also reminded before passports and ID cards expire (6, 3 and 1 month ahead), ESTA and ETA (60 and 14 days) and before a doctor's bill is due (7 days and 1 day).</p><p>No reminders? Open <b>Settings → Reminders → Notification settings</b> and check that notifications are on, then try <b>Send a test reminder in 5 seconds</b>.</p>` },
+   de: { t: "Erinnerungen", b: `<p>Paperclip erinnert dich 60, 30, 14 und 3 Tage vor einer Kündigungsfrist, jeweils um 9:00 Uhr. Die Tage änderst du unter <b>Einstellungen → Erinnerungen</b>. In einer Erinnerung kannst du <b>Kündigen</b>, <b>Behalten</b> oder <b>In 3 Tagen erinnern</b> wählen.</p><p>Garantie-Erinnerungen kommen 30 und 7 Tage vor Garantieende. Mit Plus wirst du außerdem erinnert, bevor Reisepässe und Ausweise ablaufen (6, 3 und 1 Monat vorher), ESTA und ETA (60 und 14 Tage) und bevor eine Arztrechnung fällig ist (7 Tage und 1 Tag).</p><p>Keine Erinnerungen? Öffne <b>Einstellungen → Erinnerungen → Mitteilungseinstellungen</b>, prüfe, ob Mitteilungen an sind, und probier <b>Testerinnerung in 5 Sekunden senden</b>.</p>` } },
+ { id: "cancel", en: { t: "Cancelling a contract", b: `<ol><li>Open the contract and tap <b>Write cancellation letter</b>.</li><li>Check your details and the date, then choose <b>Share as PDF</b>, <b>Send by email</b> or <b>Share as text or email</b>.</li><li>Tap <b>I've sent it</b>. The contract now waits for the confirmation.</li><li>When the confirmation arrives, tap <b>Cancellation confirmed</b>. Changed your mind? <b>Undo cancellation</b>.</li></ol>` },
+   de: { t: "Einen Vertrag kündigen", b: `<ol><li>Öffne den Vertrag und tippe auf <b>Kündigung schreiben</b>.</li><li>Prüfe deine Angaben und das Datum und wähle dann <b>Als PDF teilen</b>, <b>Per E-Mail senden</b> oder <b>Als Text oder E-Mail teilen</b>.</li><li>Tippe auf <b>Ich habe sie verschickt</b>. Der Vertrag wartet jetzt auf die Bestätigung.</li><li>Wenn die Bestätigung kommt, tippe auf <b>Kündigung bestätigt</b>. Doch anders entschieden? <b>Kündigung zurücknehmen</b>.</li></ol>` } },
+ { id: "passports", en: { t: "Passports, ID cards and travel authorisations", b: `<p>Add a passport, ID card, driving licence or residence permit, or an ESTA, UK ETA, Canada eTA, Australia ETA or NZeTA. Paperclip shows the expiry date.</p><p>With Plus you get reminders before they expire and <b>Archive → Passports at a glance</b>: everyone's documents grouped by person, with number and expiry. An ESTA or ETA is checked against its passport, so you're warned when the passport runs out first ("Ends early") or a newer passport exists.</p>` },
+   de: { t: "Pässe, Ausweise und Reisegenehmigungen", b: `<p>Füge einen Reisepass, Personalausweis, Führerschein oder Aufenthaltstitel hinzu, oder eine ESTA, UK ETA, Kanada eTA, Australien ETA oder NZeTA. Paperclip zeigt das Ablaufdatum.</p><p>Mit Plus bekommst du Erinnerungen vor dem Ablauf und <b>Archiv → Pässe auf einen Blick</b>: die Dokumente aller nach Person sortiert, mit Nummer und Ablaufdatum. Eine ESTA oder ETA wird mit ihrem Pass abgeglichen, damit du gewarnt wirst, wenn der Pass zuerst abläuft oder es einen neueren Pass gibt.</p>` } },
+ { id: "bills", en: { t: "Doctor's bills", b: `<p>Paperclip reads a bill from a doctor, dentist or hospital as a <b>Doctor's bill</b>: practice, patient, bill date, pay-by date and bill number.</p><p>With Plus, tick each step in order: <b>Paid → Claimed → Reimbursed</b>. Each tick gets a date you can change. When you tick <b>Reimbursed</b>, enter the amount you got back; if less came back, the bill shows what was not covered.</p><p><b>Archive → Doctor's bills at a glance</b> lists what's not paid yet, still to be reimbursed and not covered. Swipe a bill to tick the next step.</p>` },
+   de: { t: "Arztrechnungen", b: `<p>Paperclip erkennt eine Rechnung von Arzt, Zahnarzt oder Krankenhaus als <b>Arztrechnung</b>: Praxis, Patient, Rechnungsdatum, Zahlungsziel und Rechnungsnummer.</p><p>Mit Plus hakst du die Schritte der Reihe nach ab: <b>Bezahlt → Eingereicht → Erstattet</b>. Jeder Haken bekommt ein Datum, das du ändern kannst. Beim Haken <b>Erstattet</b> trägst du ein, wie viel zurückkam; war es weniger, zeigt die Rechnung, was nicht übernommen wurde.</p><p><b>Archiv → Arztrechnungen auf einen Blick</b> zeigt, was noch nicht bezahlt, noch nicht erstattet oder nicht übernommen ist. Wische über eine Rechnung, um den nächsten Schritt abzuhaken.</p>` } },
+ { id: "archive", en: { t: "Archive and search", b: `<p><b>Archive</b> lists every document by type and sender. Use <b>Filter</b> to narrow it down by type, sender or who added it.</p><p>Search finds titles and senders for free. With Plus, <b>Search all text</b> looks inside every scanned page, your notes and numbers, with the words in any order, and shows the matching line.</p>` },
+   de: { t: "Archiv und Suche", b: `<p>Das <b>Archiv</b> zeigt alle Dokumente nach Art und Absender. Mit <b>Filter</b> grenzt du nach Art, Absender oder dem, der es hinzugefügt hat, ein.</p><p>Die Suche findet Titel und Absender kostenlos. Mit Plus durchsucht <b>Gesamten Text durchsuchen</b> jede gescannte Seite, deine Notizen und Nummern, die Wörter in beliebiger Reihenfolge, und zeigt die passende Zeile.</p>` } },
+ { id: "household", en: { t: "Sharing with your household", b: `<p>Share your documents with up to 5 other people. Everyone can add and edit. Inviting needs Plus.</p><ol><li><b>Settings → Household → Invite someone</b>. Each invitation is for one person.</li><li>Send the link, or let the other person scan the <b>Invitation QR code</b>.</li><li>They open the link, or tap <b>Join a household → Scan the invitation QR code</b>, on their iPhone or iPad with Paperclip installed and signed in to iCloud.</li></ol><ul><li>Set <b>Your name</b> so the others see who added what.</li><li>Turn on <b>Keep private</b> on a document to keep it out of the household.</li><li>Swipe left on a member to remove them, keeping or deleting their documents.</li><li>Your own iPhone and iPad with the same Apple Account find your household by themselves.</li></ul>` },
+   de: { t: "Mit dem Haushalt teilen", b: `<p>Teile deine Dokumente mit bis zu 5 weiteren Personen. Alle können hinzufügen und bearbeiten. Zum Einladen brauchst du Plus.</p><ol><li><b>Einstellungen → Haushalt → Jemanden einladen</b>. Jede Einladung gilt für eine Person.</li><li>Sende den Link oder lass die andere Person den <b>QR-Code der Einladung</b> scannen.</li><li>Sie öffnet den Link oder tippt auf <b>Einem Haushalt beitreten → QR-Code der Einladung scannen</b>, auf ihrem iPhone oder iPad mit installiertem Paperclip und angemeldeter iCloud.</li></ol><ul><li>Trag <b>Dein Name</b> ein, damit die anderen sehen, wer was hinzugefügt hat.</li><li>Schalte bei einem Dokument <b>Privat halten</b> ein, damit es nicht im Haushalt landet.</li><li>Wische bei einem Mitglied nach links, um es zu entfernen, mit oder ohne seine Dokumente.</li><li>Dein eigenes iPhone und iPad mit demselben Apple Account finden deinen Haushalt von selbst.</li></ul>` } },
+ { id: "icloud", en: { t: "iCloud and your devices", b: `<p>Your documents sync to all your devices through your own private iCloud. <b>Settings → iCloud sync</b> shows whether everything has reached iCloud. A red badge on <b>Settings</b> means some documents may only be on this device, for example when iCloud storage is full or you're signed out of iCloud.</p>` },
+   de: { t: "iCloud und deine Geräte", b: `<p>Deine Dokumente gleichen sich über deine eigene private iCloud auf all deinen Geräten ab. <b>Einstellungen → iCloud-Abgleich</b> zeigt, ob alles in iCloud angekommen ist. Ein roter Punkt an <b>Einstellungen</b> heißt, dass manche Dokumente vielleicht nur auf diesem Gerät sind, etwa wenn der iCloud-Speicher voll ist oder du nicht bei iCloud angemeldet bist.</p>` } },
+ { id: "export", en: { t: "Export, app lock and your data", b: `<ul><li>Any document: open it and tap <b>Export as PDF</b> (key facts first, then the scans).</li><li>The whole archive (Plus): <b>Settings → Export &amp; data → Export archive as PDF</b> or <b>Export archive as CSV</b>.</li><li><b>Settings → Security</b>: lock Paperclip with Face ID, Touch ID or your passcode.</li><li><b>Delete all documents</b> removes all scans and reminders. In a household, shared documents are removed for everyone. This can't be undone.</li></ul>` },
+   de: { t: "Export, App-Sperre und deine Daten", b: `<ul><li>Ein Dokument: öffnen und auf <b>Als PDF exportieren</b> tippen (erst die wichtigsten Angaben, dann die Scans).</li><li>Das ganze Archiv (Plus): <b>Einstellungen → Export &amp; Daten → Archiv als PDF exportieren</b> oder <b>Archiv als CSV exportieren</b>.</li><li><b>Einstellungen → Sicherheit</b>: Paperclip mit Face ID, Touch ID oder Code sperren.</li><li><b>Alle Dokumente löschen</b> entfernt alle Scans und Erinnerungen. In einem Haushalt verschwinden geteilte Dokumente für alle. Das lässt sich nicht rückgängig machen.</li></ul>` } },
+ { id: "plus", en: { t: "Free and Plus", b: `<p><b>Free</b>: up to 5 of your own documents (documents from your household don't count), deadlines, cancellation and warranty reminders, cancellation letters, and expiry dates on passports and bills.</p><p><b>Plus</b>, monthly or yearly (the first week of yearly is free): unlimited documents, inviting to your household, search inside every document, archive export, At a glance, expiry and pay-by reminders, Passports at a glance, and ticking doctor's bills. Family Sharing is included.</p><p>Buy, <b>Restore purchases</b> or <b>Manage subscription</b> at the top of <b>Settings</b>. If Plus ends, nothing is deleted; see <a href="../support/">Support</a>.</p>` },
+   de: { t: "Kostenlos und Plus", b: `<p><b>Kostenlos</b>: bis zu 5 eigene Dokumente (Dokumente aus deinem Haushalt zählen nicht), Fristen, Erinnerungen an Kündigungsfristen und Garantien, Kündigungsschreiben sowie Ablaufdaten bei Pässen und Rechnungen.</p><p><b>Plus</b>, monatlich oder jährlich (die erste Woche des Jahresabos ist gratis): unbegrenzt Dokumente, in den Haushalt einladen, Suche in jedem Dokument, Archiv-Export, Auf einen Blick, Ablauf- und Zahlungserinnerungen, Pässe auf einen Blick und Arztrechnungen abhaken. Mit Familienfreigabe.</p><p>Kaufen, <b>Käufe wiederherstellen</b> oder <b>Abo verwalten</b> findest du oben in den <b>Einstellungen</b>. Endet Plus, wird nichts gelöscht; siehe <a href="../support/#hilfe">Hilfe</a>.</p>` } },
+ { id: "help", en: { t: "Help and support", b: `<p>Didn't find your answer? See <a href="../support/">Support</a> or write to <a href="mailto:mika84-dev@outlook.com">mika84-dev@outlook.com</a>. Answers usually come within two working days. Ideas for Paperclip: <b>Settings → Product improvement</b>.</p>` },
+   de: { t: "Hilfe und Support", b: `<p>Keine Antwort gefunden? Sieh unter <a href="../support/#hilfe">Hilfe</a> nach oder schreib an <a href="mailto:mika84-dev@outlook.com">mika84-dev@outlook.com</a>. Eine Antwort kommt meist innerhalb von zwei Werktagen. Ideen für Paperclip: <b>Einstellungen → Produktverbesserung</b>.</p>` } }
+];
+const PLUS_TOPICS = new Set();
+
+let lang = (location.hash === "#de" || (!location.hash && (navigator.language || "").startsWith("de"))) ? "de" : "en";
+let step = 0;
+const $ = id => document.getElementById(id);
+
+function renderUI() {
+  const u = UI[lang];
+  document.documentElement.lang = lang;
+  document.title = lang === "de" ? "Paperclip – Anleitung" : "Paperclip – Manual";
+  document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = u[el.dataset.t]; });
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  $("search").placeholder = u.search;
+  $("search").setAttribute("aria-label", u.search);
+  $("empty").textContent = u.empty;
+  $("back").textContent = u.back;
+  u.tabs.forEach((t, i) => { $("tab" + i).textContent = t; });
+  renderStep();
+  renderTopics();
+}
+
+function renderStep() {
+  const u = UI[lang], s = TOUR[step];
+  const [title, text] = s[lang];
+  $("stepCount").textContent = u.step(step + 1, TOUR.length);
+  $("stepTitle").textContent = title;
+  $("stepText").textContent = text;
+  $("back").disabled = step === 0;
+  $("next").textContent = step === TOUR.length - 1 ? u.again : u.next;
+  $("pTitle").textContent = u.tabs[s.screen];
+  $("pPlus").classList.toggle("hl", s.plus);
+  $("pPlus").style.visibility = s.screen === 2 ? "hidden" : "visible";
+  [0, 1, 2].forEach(i => $("tab" + i).classList.toggle("on", i === s.tab));
+  const rows = $("pRows");
+  rows.replaceChildren(...s.rows.map(([dot, label]) => {
+    const r = document.createElement("div"); r.className = "row";
+    const i = document.createElement("i"); if (dot) i.className = dot;
+    r.append(i, lang === "de" ? (ROWS_DE[label] || label) : label);
+    return r;
+  }));
+}
+
+function renderTopics() {
+  const open = new Set([...document.querySelectorAll("#list details[open]")].map(d => d.id));
+  const list = $("list"), chips = $("chips");
+  list.replaceChildren(); chips.replaceChildren();
+  TOPICS.forEach(tp => {
+    const c = tp[lang];
+    const d = document.createElement("details"); d.id = tp.id;
+    if (open.has(tp.id) || location.hash === "#" + tp.id) d.open = true;
+    const s = document.createElement("summary");
+    s.append(c.t);
+    if (PLUS_TOPICS.has(tp.id)) { const t = document.createElement("span"); t.className = "tag"; t.textContent = UI[lang].plus; s.append(t); }
+    const b = document.createElement("div"); b.className = "body"; b.innerHTML = c.b;
+    d.append(s, b); list.append(d);
+    const a = document.createElement("a"); a.href = "#" + tp.id; a.textContent = c.t;
+    a.addEventListener("click", e => { e.preventDefault(); d.open = true; d.scrollIntoView({ behavior: "smooth" }); history.replaceState(null, "", "#" + tp.id); });
+    chips.append(a);
+  });
+  filter();
+}
+
+function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+function filter() {
+  const words = norm($("search").value).split(/\s+/).filter(Boolean);
+  let shown = 0;
+  TOPICS.forEach(tp => {
+    const d = $(tp.id), text = norm(d.textContent);
+    const hit = words.every(w => text.includes(w));
+    d.hidden = !hit; if (hit) shown++;
+    if (words.length && hit) d.open = true;
+  });
+  $("empty").style.display = shown ? "none" : "block";
+}
+
+$("search").addEventListener("input", filter);
+$("back").addEventListener("click", () => { if (step > 0) { step--; renderStep(); } });
+$("next").addEventListener("click", () => { step = (step + 1) % TOUR.length; renderStep(); });
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang; history.replaceState(null, "", lang === "de" ? "#de" : location.pathname); renderUI();
+}));
+renderUI();
+</script>
+</body>
+</html>
